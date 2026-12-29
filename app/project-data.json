@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Portal",
+      "owner": "Mona Patel",
+      "status": "Active",
+      "recentActivity": "Published the updated onboarding checklist.",
+      "priority": "High",
+      "summary": "Making it easier for new contributors to find their first task and get productive."
+    },
+    {
+      "name": "Design System",
+      "owner": "Jordan Lee",
+      "status": "Active",
+      "recentActivity": "Finished review of the form field component.",
+      "priority": "Medium",
+      "summary": "Building reusable, accessible interface patterns for the team's products."
+    },
+    {
+      "name": "API Reliability",
+      "owner": "Sam Rivera",
+      "status": "At risk",
+      "recentActivity": "Investigating elevated latency in the reporting endpoint.",
+      "priority": "Critical",
+      "summary": "Improving service health through clearer monitoring and targeted performance work."
+    },
+    {
+      "name": "Mobile Refresh",
+      "owner": "Avery Chen",
+      "status": "Planned",
+      "recentActivity": "Collected feedback from the latest customer interviews.",
+      "priority": "Low",
+      "summary": "Refreshing the mobile experience around the workflows customers use most."
+    }
+  ]
+}

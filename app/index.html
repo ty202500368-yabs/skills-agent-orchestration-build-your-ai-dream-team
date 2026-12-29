@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick overview of project ownership, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Team overview</p>
+          <h1>Project Pulse</h1>
+          <p class="dashboard-intro">A clear view of what the team is building and what needs attention.</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <h2 id="projects-heading">Projects</h2>
+        </div>
+        <p id="project-state" class="project-state" role="status" aria-live="polite">Loading project data…</p>
+        <div id="project-grid" class="project-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <script>
+      const state = document.querySelector("#project-state");
+      const grid = document.querySelector("#project-grid");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+
+      function addText(parent, tagName, className, text) {
+        const element = document.createElement(tagName);
+        if (className) element.className = className;
+        element.textContent = text;
+        parent.append(element);
+        return element;
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const header = document.createElement("header");
+        header.className = "project-card-header";
+        addText(header, "h3", "", project.name);
+
+        const badges = document.createElement("div");
+        badges.className = "project-meta";
+        const status = addText(badges, "span", "status-badge", `Status: ${project.status}`);
+        status.dataset.status = project.status.toLowerCase().replace(/\s+/g, "-");
+        const priority = addText(badges, "span", "priority-badge", `Priority: ${project.priority}`);
+        priority.dataset.priority = project.priority.toLowerCase();
+        header.append(badges);
+        card.append(header);
+
+        addText(card, "p", "project-owner", `Owner: ${project.owner}`);
+        addText(card, "p", "project-summary", project.summary);
+        const activity = document.createElement("div");
+        activity.className = "recent-activity";
+        addText(activity, "h4", "", "Recent activity");
+        addText(activity, "p", "", project.recentActivity);
+        card.append(activity);
+
+        return card;
+      }
+
+      async function loadProjects() {
+        state.className = "project-state";
+        state.textContent = "Loading project data…";
+        grid.replaceChildren();
+
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`Project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array.");
+          }
+
+          data.projects.forEach((project, index) => {
+            if (!project || requiredFields.some((field) => typeof project[field] !== "string" || !project[field].trim())) {
+              throw new Error(`Project ${index + 1} is missing one or more required text fields.`);
+            }
+          });
+
+          if (data.projects.length === 0) {
+            state.textContent = "No projects are available yet.";
+            return;
+          }
+
+          const cards = data.projects.map(createProjectCard);
+          grid.replaceChildren(...cards);
+          state.textContent = `${cards.length} ${cards.length === 1 ? "project" : "projects"}`;
+        } catch (error) {
+          state.className = "project-state project-state-error";
+          state.setAttribute("role", "alert");
+          state.textContent = `Unable to load project data. ${error.message}`;
+          const retry = document.createElement("button");
+          retry.type = "button";
+          retry.textContent = "Try again";
+          retry.addEventListener("click", () => {
+            state.setAttribute("role", "status");
+            loadProjects();
+          });
+          state.append(" ", retry);
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
